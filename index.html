@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BrainRush 🔥</title>
+
+<style>
+body {
+  margin:0;
+  font-family: Arial;
+  background:#111;
+  color:white;
+  text-align:center;
+}
+
+h1 { margin-top:20px; }
+
+button {
+  padding:15px;
+  margin:10px;
+  font-size:18px;
+  border:none;
+  border-radius:12px;
+  width:80%;
+  max-width:300px;
+}
+
+.green { background:#00c853; color:white; }
+.red { background:#d50000; color:white; }
+.blue { background:#2962ff; color:white; }
+
+.game { display:none; }
+
+#box {
+  width:120px;
+  height:120px;
+  margin:30px auto;
+  border-radius:10px;
+  background:red;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🔥 BrainRush</h1>
+<p>🏆 High Score: <span id="highScore">0</span></p>
+
+<div id="menu">
+  <button class="blue" onclick="startGame('reaction')">⚡ Reaction Game</button>
+  <button class="blue" onclick="startGame('tap')">💣 Tap Game</button>
+  <button class="blue" onclick="startGame('memory')">🧠 Memory Game</button>
+</div>
+
+<!-- Reaction -->
+<div id="reaction" class="game">
+  <h2>Tap when GREEN</h2>
+  <div id="box"></div>
+  <p id="reactionResult"></p>
+  <button onclick="startReaction()">🔄 Try Again</button>
+  <button onclick="shareScore()">🔥 Share</button>
+  <button onclick="back()">⬅ Back</button>
+</div>
+
+<!-- Tap -->
+<div id="tap" class="game">
+  <h2>Tap Green Only</h2>
+  <p>Score: <span id="tapScore">0</span></p>
+  <button class="green" onclick="tap('green')">🟢</button>
+  <button class="red" onclick="tap('red')">🔴</button>
+  <br>
+  <button onclick="resetTap()">🔄 Restart</button>
+  <button onclick="shareScore()">🔥 Share</button>
+  <button onclick="back()">⬅ Back</button>
+</div>
+
+<!-- Memory -->
+<div id="memory" class="game">
+  <h2>Remember Numbers</h2>
+  <p id="pattern"></p>
+  <input id="input" placeholder="Enter numbers">
+  <p id="memoryResult"></p>
+  <button onclick="checkMemory()">Submit</button>
+  <button onclick="newPattern()">🔄 New</button>
+  <button onclick="shareScore()">🔥 Share</button>
+  <button onclick="back()">⬅ Back</button>
+</div>
+
+<script>
+
+// NAVIGATION
+function startGame(id){
+  document.getElementById("menu").style.display="none";
+  document.querySelectorAll(".game").forEach(g=>g.style.display="none");
+  document.getElementById(id).style.display="block";
+  if(id==="reaction") startReaction();
+  if(id==="memory") newPattern();
+}
+
+function back(){
+  document.querySelectorAll(".game").forEach(g=>g.style.display="none");
+  document.getElementById("menu").style.display="block";
+}
+
+// HIGH SCORE
+let highScore = localStorage.getItem("high") || 0;
+document.getElementById("highScore").innerText = highScore;
+
+function updateHigh(score){
+  if(score > highScore){
+    highScore = score;
+    localStorage.setItem("high", score);
+    document.getElementById("highScore").innerText = score;
+  }
+}
+
+// REACTION GAME
+let startTime;
+
+function startReaction(){
+  let box = document.getElementById("box");
+  box.style.background="red";
+  document.getElementById("reactionResult").innerText="";
+
+  setTimeout(()=>{
+    box.style.background="green";
+    startTime = Date.now();
+  }, Math.random()*2000+1000);
+
+  box.onclick=function(){
+    if(box.style.background==="green"){
+      let time = Date.now()-startTime;
+      document.getElementById("reactionResult").innerText = time+" ms";
+      let score = Math.max(0, 500 - time);
+      updateHigh(score);
+    } else {
+      document.getElementById("reactionResult").innerText = "Too Early!";
+    }
+  }
+}
+
+// TAP GAME
+let tapScore=0;
+
+function tap(color){
+  if(color==="green"){
+    tapScore++;
+    document.getElementById("tapScore").innerText=tapScore;
+    updateHigh(tapScore);
+  } else {
+    alert("Game Over! Score: "+tapScore);
+    tapScore=0;
+    document.getElementById("tapScore").innerText=0;
+  }
+}
+
+function resetTap(){
+  tapScore=0;
+  document.getElementById("tapScore").innerText=0;
+}
+
+// MEMORY GAME
+let pattern="";
+
+function newPattern(){
+  pattern="";
+  for(let i=0;i<4;i++){
+    pattern += Math.floor(Math.random()*10);
+  }
+  document.getElementById("pattern").innerText=pattern;
+  setTimeout(()=>document.getElementById("pattern").innerText="",2000);
+}
+
+function checkMemory(){
+  let val = document.getElementById("input").value;
+  if(val===pattern){
+    document.getElementById("memoryResult").innerText="Correct!";
+    updateHigh(10);
+  } else {
+    document.getElementById("memoryResult").innerText="Wrong! "+pattern;
+  }
+}
+
+// SHARE
+function shareScore(){
+  let text = "🔥 I am playing BrainRush! Can you beat me?";
+  if(navigator.share){
+    navigator.share({text});
+  } else {
+    alert(text);
+  }
+}
+
+</script>
+
+</body>
+</html>
